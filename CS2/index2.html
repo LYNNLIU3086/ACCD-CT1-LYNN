@@ -69,10 +69,6 @@
 
         canvas { position: absolute; top: 0; left: 0; }
         #overlay-canvas { pointer-events: none; z-index: 10; }
-        #mark-container.enter { pointer-events: auto; cursor: pointer; background: var(--main-green); color: #fff; border-color: var(--main-green);
-            box-shadow: 0 0 0 0 rgba(46, 204, 113, .55); animation: enterPulse 1.8s ease-out infinite; }
-        #mark-container.enter:hover { background: var(--deep-green); }
-        @keyframes enterPulse { 0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, .55); } 100% { box-shadow: 0 0 0 16px rgba(46, 204, 113, 0); } }
     </style>
 </head>
 <body>
@@ -445,6 +441,11 @@
             padding: 6px 15px; border-radius: 20px; background: #fff;
             border: 1px solid var(--main-green); display: none; white-space: nowrap;
         }
+        #mark-container.on { display: block !important; }
+        #mark-container.enter { pointer-events: auto !important; cursor: pointer; background: var(--main-green); color: #fff; border-color: var(--main-green);
+            box-shadow: 0 0 0 0 rgba(46, 204, 113, .55); animation: enterPulse 1.8s ease-out infinite; }
+        #mark-container.enter:hover { background: var(--deep-green); }
+        @keyframes enterPulse { 0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, .55); } 100% { box-shadow: 0 0 0 16px rgba(46, 204, 113, 0); } }
     </style>
 </head>
 <body>
@@ -604,7 +605,7 @@
                 const sph = new THREE.Spherical().setFromVector3(point);
                 document.getElementById('p-lat').innerText = (90 - THREE.MathUtils.radToDeg(sph.phi)).toFixed(2);
                 document.getElementById('p-lon').innerText = (THREE.MathUtils.radToDeg(sph.theta)).toFixed(2);
-                markDiv.classList.remove('enter'); markDiv.innerText = 'NODE_SCANNING...';
+                markDiv.classList.remove('enter'); markDiv.classList.add('on'); markDiv.innerText = 'NODE_SCANNING...';
                 const lat = document.getElementById('p-lat').innerText, lon = document.getElementById('p-lon').innerText;
                 setTimeout(() => {
                     if (!isZoomed) return;
@@ -623,7 +624,7 @@
             gsap.to('#exit-btn', { opacity: 0, scale: 0.8, duration: 0.4, pointerEvents: 'none' });
             document.getElementById('data-panel').style.display = 'none';
             markDiv.style.display = 'none';
-            markDiv.classList.remove('enter'); markDiv.onclick = null;
+            markDiv.classList.remove('enter', 'on'); markDiv.onclick = null;
             gsap.to(camera.position, { x: 0, y: 0, z: 5, duration: 1.2, ease: "expo.inOut" });
             gsap.to(controls.target, { x: 0, y: 0, z: 0, duration: 1.2, onComplete: () => controls.autoRotate = true });
         };
