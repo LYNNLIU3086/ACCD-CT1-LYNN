@@ -455,6 +455,9 @@
             font: 600 10px/1.6 ui-monospace, Menlo, monospace; letter-spacing: .16em; color: var(--deep-green); background: rgba(255,255,255,.9); padding: 6px 12px; border-radius: 10px; box-shadow: 0 4px 14px -6px rgba(0,0,0,.2); }
         #enter-hint .eh-label b { display: block; font: 500 13px/1.4 -apple-system, "Inter", sans-serif; letter-spacing: 0; color: #1e5a38; }
         #enter-hint.leaving { opacity: 0; transition: opacity .5s; }
+        #warp { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(10,11,16,.0) 0%, rgba(10,11,16,.85) 35%, #0a0b10 70%); }
+        canvas.warping { transition: filter 1.2s ease-in; filter: blur(6px) saturate(.6); }
     </style>
 </head>
 <body>
@@ -492,6 +495,8 @@
     </div>
 
     <div id="mark-container" class="event-tag">NODE_SCANNING...</div>
+    <div id="warp"></div>
+    <link rel="prefetch" href="../final/index2.html">
     <div id="enter-hint" aria-label="Enter the tree prototype">
         <div class="eh-label">CLICK TO ENTER<br><b>See this place's trees</b></div>
         <svg class="eh-arrow" width="14" height="34" viewBox="0 0 14 34"><path d="M7 0v30M1 24l6 7 6-7" fill="none" stroke="#27ae60" stroke-width="1.4"/></svg>
@@ -614,8 +619,10 @@
             document.getElementById('p-lat').innerText = lat; document.getElementById('p-lon').innerText = lon;
             isZoomed = true; controls.autoRotate = false; hint.classList.add('leaving');
             gsap.to(controls.target, { x: pt.x, y: pt.y, z: pt.z, duration: 1.3 });
-            gsap.to(camera.position, { x: pt.x*1.1, y: pt.y*1.1, z: pt.z*1.1, duration: 1.3, ease: "power3.inOut",
-                onComplete: () => { window.location.href = `../final/index2.html?lat=${lat}&lon=${lon}`; } });
+            gsap.to(camera.position, { x: pt.x*1.02, y: pt.y*1.02, z: pt.z*1.02, duration: 1.6, ease: "power3.in" });
+            setTimeout(() => renderer.domElement.classList.add('warping'), 500);
+            gsap.to('#warp', { opacity: 1, duration: 0.9, delay: 0.85, ease: "power2.in",
+                onComplete: () => { window.location.href = `../final/index2.html?lat=${lat}&lon=${lon}&from=globe`; } });
         });
         const uiLayer = document.getElementById('ui-layer');
 
